@@ -19,6 +19,8 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-26.04
+    outputs:
+      ran: ${{ steps.tested.outputs.cache-hit != 'true' || inputs.force }}
     # Pinned base image so runner image updates cannot change pixels.
     # A deliberate Mesa/image bump means a deliberate reference refresh.
     container: ubuntu:26.04
@@ -176,7 +178,7 @@ jobs:
 
   deploy-pages:
     needs: regression
-    if: always() && needs.regression.result != 'skipped'
+    if: always() && needs.regression.result != 'skipped' && needs.regression.outputs.ran == 'true'
     runs-on: ubuntu-26.04
     environment:
       name: github-pages
