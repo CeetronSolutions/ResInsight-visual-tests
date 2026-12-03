@@ -6,7 +6,6 @@ the nightly workflow; the first run reports missing_base until references are pr
 """
 
 import math
-import time
 
 import rips
 
@@ -44,10 +43,8 @@ Z_SCALE = 5.0
 
 
 def _update_and_fit(view):
-    """Update the view and fit the camera. The view refits the camera asynchronously after some changes,
-    so wait to make the saved camera independent of timing."""
+    """Update the view and fit the camera. Both calls wait for the view to settle."""
     view.update()
-    time.sleep(3)
     view.zoom_all()
 
 
@@ -107,14 +104,14 @@ def disable_lighting(project, case, view, testmodels):
 def cell_result_dynamic(project, case, view, testmodels):
     """Dynamic cell result PRESSURE on the first time step."""
     view.apply_cell_result("DYNAMIC_NATIVE", "PRESSURE")
-    view.update()
+    _update_and_fit(view)
 
 
 @feature("cell_result_static", TEST10K)
 def cell_result_static(project, case, view, testmodels):
     """Static cell result PORO."""
     view.apply_cell_result("STATIC_NATIVE", "PORO")
-    view.update()
+    _update_and_fit(view)
 
 
 @feature("time_step", TEST10K)
@@ -122,7 +119,7 @@ def time_step(project, case, view, testmodels):
     """PRESSURE shown at time step 3 (current_time_step)."""
     view.apply_cell_result("DYNAMIC_NATIVE", "PRESSURE")
     view.current_time_step = 3
-    view.update()
+    _update_and_fit(view)
 
 
 @feature("intersection_polyline", TEST10K)
